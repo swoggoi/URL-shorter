@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-func (u *UrlRepository) DeleteUser(ctx context.Context, id int) error {
+func (u *UrlRepository) DeleteUrl(ctx context.Context, id int) error {
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 

@@ -1,0 +1,68 @@
+name: url-shorter
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: url-shorter:local
+    container_name: url-shorter-app
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis:6379
+      DATABASE_URL: postgres://${POSTGRES_USER:-urlshort}:${POSTGRES_PASSWORD:-urlshort}@postgres:5432/${POSTGRES_DB:-urlshort}?sslmode=disable
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: url-shorter-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: url-shorter-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-urlshort}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-urlshort}
+      POSTGRES_DB: ${POSTGRES_DB:-urlshort}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+volumes:
+  redis-data:
+  postgres-data:
+
+networks:
+  backend:
+    driver: bridge

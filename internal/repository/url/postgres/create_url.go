@@ -20,9 +20,9 @@ func (u *UrlRepository) CreateUrl(ctx context.Context, url domain.Url) (domain.U
 
 	err := row.Scan(
 		&urlModel.ID,
-		&url.Url,
-		&url.CreatedAt,
-		&url.ExpiredAt,
+		&urlModel.Url,
+		&urlModel.CreatedAt,
+		&urlModel.ExpiredAt,
 	)
 	if err != nil {
 		return domain.Url{}, fmt.Errorf("scan error: %w", err)
@@ -32,7 +32,7 @@ func (u *UrlRepository) CreateUrl(ctx context.Context, url domain.Url) (domain.U
 		urlModel.ID,
 		urlModel.Url,
 		urlModel.CreatedAt,
-		url.ExpiredAt,
+		urlModel.ExpiredAt,
 	)
 
 	return urlDomain, nil

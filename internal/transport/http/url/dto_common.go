@@ -12,6 +12,11 @@ type UrlDTOResponse struct {
 	ExpiredAt *time.Time `json:"expired_at" example:"null"`
 }
 
+type CreateUrlDTORequest struct {
+	Url       string     `json:"url" example:"https://www.google.com"`
+	ExpiredAt *time.Time `json:"expired_at" example:"2026-03-26T10:30:00Z"`
+}
+
 func urlDTOFromDomain(url domain.Url) UrlDTOResponse {
 	return UrlDTOResponse{
 		ID:        url.ID,
@@ -29,4 +34,11 @@ func urlDTOFromDomains(urls []domain.Url) []UrlDTOResponse {
 	}
 
 	return dtos
+}
+
+func (r CreateUrlDTORequest) toDomain() domain.Url {
+	return domain.Url{
+		Url:       r.Url,
+		ExpiredAt: r.ExpiredAt,
+	}
 }
