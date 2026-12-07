@@ -5,7 +5,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
+	core_middleware "url_shorter/internal/core/middleware"
 	repository_url "url_shorter/internal/repository/url/postgres"
+	"url_shorter/internal/repository/url/ratelimit"
 	"url_shorter/internal/repository/url/redis"
 	user_postgres "url_shorter/internal/repository/user/postgres"
 	user_redis "url_shorter/internal/repository/user/redis"
@@ -17,6 +20,11 @@ import (
 	rediss "github.com/go-redis/redis"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+const (
+	rateLimit  int64 = 20
+	rateWindow       = time.Minute
 )
 
 func getenv(key, fallback string) string {
@@ -57,8 +65,14 @@ func main() {
 	urlHandler.RegisterRoutes(mux)
 	userHandler.RegisterRoutes(mux)
 
+	rateLimiter := ratelimit.NewRateLimiter(client, rateLimit, rateWindow)
+	handler := core_middleware.ChainMiddleware(
+		mux,
+		core_middleware.RateLimit(rateLimiter, "/api/"),
+	)
+
 	log.Println("Server starting on :8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(":8080", handler); err != nil {
 		log.Fatal(err)
 	}
 
