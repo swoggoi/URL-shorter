@@ -3,7 +3,9 @@ package user_service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
+
 	"url_shorter/internal/domain"
 )
 
@@ -11,6 +13,7 @@ func (s *UsersService) CreateUser(
 	ctx context.Context,
 	user domain.User,
 ) (domain.User, error) {
+	user.Username = strings.TrimSpace(user.Username)
 	if user.CreatedAt.IsZero() {
 		user.CreatedAt = time.Now()
 	}

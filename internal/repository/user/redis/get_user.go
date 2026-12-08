@@ -26,5 +26,5 @@ func (r *UserRedisRepository) GetUser(id int) (domain.User, error) {
 		return domain.User{}, err
 	}
 
-	return user, err
+	return user, nil
 }

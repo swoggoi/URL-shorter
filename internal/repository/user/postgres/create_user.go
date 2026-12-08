@@ -30,11 +30,14 @@ func (u *UserRepository) CreateUser(ctx context.Context, user domain.User) (doma
 		return domain.User{}, fmt.Errorf("scan error %w", err)
 	}
 
-	userDomain, _ := domain.NewUser(
+	userDomain, err := domain.NewUser(
 		userModel.ID,
 		userModel.Username,
 		userModel.CreatedAt,
 	)
+	if err != nil {
+		return domain.User{}, fmt.Errorf("failed to parse into userdomain %w", err)
+	}
 
 	return userDomain, nil
 }

@@ -1,7 +1,9 @@
 package transport_url
 
 import (
+	"strings"
 	"time"
+
 	"url_shorter/internal/domain"
 )
 
@@ -38,7 +40,7 @@ func urlDTOFromDomains(urls []domain.Url) []UrlDTOResponse {
 
 func (r CreateUrlDTORequest) toDomain() domain.Url {
 	return domain.Url{
-		Url:       r.Url,
+		Url:       strings.TrimSpace(r.Url),
 		ExpiredAt: r.ExpiredAt,
 	}
 }

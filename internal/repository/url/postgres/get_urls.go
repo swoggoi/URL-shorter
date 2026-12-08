@@ -3,6 +3,7 @@ package repository_url
 import (
 	"context"
 	"fmt"
+
 	"url_shorter/internal/domain"
 )
 
@@ -11,7 +12,7 @@ func (u *UrlRepository) GetUrls(ctx context.Context, userId *int, limit *int, of
 	defer cancel()
 
 	query := `
-	SELECT *
+	SELECT id, url, created_at, expired_at, author_user_id
 	FROM urls
 	%s
 	ORDER BY id ASC
@@ -42,6 +43,7 @@ func (u *UrlRepository) GetUrls(ctx context.Context, userId *int, limit *int, of
 			&urlModel.Url,
 			&urlModel.CreatedAt,
 			&urlModel.ExpiredAt,
+			&urlModel.AuthorUserID,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("scan urls: %w", err)
@@ -53,7 +55,5 @@ func (u *UrlRepository) GetUrls(ctx context.Context, userId *int, limit *int, of
 		return nil, fmt.Errorf("next rows: %w", err)
 	}
 
-	urlDomains := urlDomainsFromModel(urlsModels)
-
-	return urlDomains, nil
+	return urlDomainsFromModel(urlsModels), nil
 }

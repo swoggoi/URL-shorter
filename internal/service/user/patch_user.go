@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
+
 	"url_shorter/internal/domain"
+	core_errors "url_shorter/internal/errors"
 )
 
 func (s *UsersService) UpdateUser(
@@ -12,6 +15,11 @@ func (s *UsersService) UpdateUser(
 	id int,
 	user domain.User,
 ) (domain.User, error) {
+	user.Username = strings.TrimSpace(user.Username)
+	if user.Username == "" {
+		return domain.User{}, core_errors.ErrEmptyUsername
+	}
+
 	updatedUser, err := s.repo.UpdateUser(ctx, id, user)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("update user: %w", err)

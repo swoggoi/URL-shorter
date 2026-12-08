@@ -16,5 +16,3 @@ func (s *UsersService) DeleteUser(ctx context.Context, id int) error {
 
 	return s.redis.DeleteUser(id)
 }
-
-

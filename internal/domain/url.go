@@ -8,10 +8,11 @@ import (
 )
 
 type Url struct {
-	ID        int
-	Url       string
-	CreatedAt time.Time
-	ExpiredAt *time.Time
+	ID           int
+	Url          string
+	CreatedAt    time.Time
+	ExpiredAt    *time.Time
+	AuthorUserID *int
 }
 
 func NewUrl(
@@ -19,12 +20,14 @@ func NewUrl(
 	url string,
 	createdAt time.Time,
 	expiredAt *time.Time,
+	authorUserID *int,
 ) (Url, error) {
 	u := Url{
-		ID:        id,
-		Url:       url,
-		CreatedAt: createdAt,
-		ExpiredAt: expiredAt,
+		ID:           id,
+		Url:          url,
+		CreatedAt:    createdAt,
+		ExpiredAt:    expiredAt,
+		AuthorUserID: authorUserID,
 	}
 
 	err := u.Validate()

@@ -2,6 +2,7 @@ package url_service
 
 import (
 	"context"
+
 	"url_shorter/internal/domain"
 )
 
@@ -16,9 +17,10 @@ type UrlRepository interface {
 	GetUrl(ctx context.Context, id int) (domain.Url, error)
 	GetUrls(ctx context.Context, userId *int, limit *int, offset *int) ([]domain.Url, error)
 }
+
 type UrlRedisRepository interface {
 	SetUrl(alias string, originalURL domain.Url) error
-	GetUrl(alias string) (string, error)
+	GetUrl(alias string) (domain.Url, error)
 	DeleteUrl(alias string) error
 }
 

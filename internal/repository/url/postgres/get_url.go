@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+
 	"url_shorter/internal/domain"
 
 	"github.com/jackc/pgx/v5"
@@ -14,7 +15,7 @@ func (u *UrlRepository) GetUrl(ctx context.Context, id int) (domain.Url, error) 
 	defer cancel()
 
 	query := `
-	SELECT *
+	SELECT id, url, created_at, expired_at, author_user_id
 	FROM urls
 	WHERE id=$1
 	`
@@ -28,21 +29,14 @@ func (u *UrlRepository) GetUrl(ctx context.Context, id int) (domain.Url, error) 
 		&urlModel.Url,
 		&urlModel.CreatedAt,
 		&urlModel.ExpiredAt,
+		&urlModel.AuthorUserID,
 	)
-
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.Url{}, fmt.Errorf(
-				"url with id=%d : %w",
-				id,
-				err,
-			)
+			return domain.Url{}, fmt.Errorf("url with id=%d : %w", id, err)
 		}
 		return domain.Url{}, fmt.Errorf("scan error: %w", err)
 	}
 
-	urlDomain := urlDomainFromModel(urlModel)
-
-	return urlDomain, nil
-
+	return urlDomainFromModel(urlModel), nil
 }

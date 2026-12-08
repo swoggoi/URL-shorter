@@ -13,6 +13,10 @@ func (h *Handler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !requireSelf(w, r, id) {
+		return
+	}
+
 	if err := h.service.DeleteUser(r.Context(), id); err != nil {
 		http.Error(w, "user not found", http.StatusNotFound)
 		return

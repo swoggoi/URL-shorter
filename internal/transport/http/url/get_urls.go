@@ -19,13 +19,13 @@ func parseQueryInt(r *http.Request, key string) (*int, error) {
 
 	return &val, nil
 }
-func (h *Handler) GetUrls(w http.ResponseWriter, r *http.Request) {
 
-	userID, err := parseQueryInt(r, "user_id")
-	if err != nil {
-		http.Error(w, "invalid user_id", http.StatusBadRequest)
+func (h *Handler) GetUrls(w http.ResponseWriter, r *http.Request) {
+	userID, ok := currentUserID(w, r)
+	if !ok {
 		return
 	}
+
 	limit, err := parseQueryInt(r, "limit")
 	if err != nil {
 		http.Error(w, "invalid limit", http.StatusBadRequest)
@@ -37,7 +37,8 @@ func (h *Handler) GetUrls(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid offset", http.StatusBadRequest)
 		return
 	}
-	urls, err := h.service.GetUrls(r.Context(), userID, limit, offset)
+
+	urls, err := h.service.GetUrls(r.Context(), &userID, limit, offset)
 	if err != nil {
 		http.Error(w, "failed to get urls", http.StatusInternalServerError)
 		return

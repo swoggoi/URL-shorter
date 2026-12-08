@@ -8,7 +8,7 @@ import (
 
 type UrlRepository struct {
 	pool *pgxpool.Pool
-}	
+}
 
 func NewUrlRepository(pool *pgxpool.Pool) *UrlRepository {
 	return &UrlRepository{

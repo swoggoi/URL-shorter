@@ -14,6 +14,10 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !requireSelf(w, r, id) {
+		return
+	}
+
 	user, err := h.service.GetUser(r.Context(), id)
 	if err != nil {
 		http.Error(w, "user not found", http.StatusNotFound)
